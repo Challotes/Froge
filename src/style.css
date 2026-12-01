@@ -78,10 +78,12 @@ main,
   color: transparent;
 }
 
-/* Amazon-style smile under R and O, arrows both ways: swap them, FROGE → FORGE.
-   The smile sits beside the word, not inside it: anything layered inside
+/* A silly squiggle joining R and O, arrows both ways: swap them, FROGE → FORGE.
+   It tangles under the word, loops round the F and points down at the R.
+   The squiggle sits beside the word, not inside it: anything layered inside
    gradient-clipped text can lose the gradient on GPU rendering (letters went black).
-   R and O span 0.69em–2.27em of "FROGE" in Outfit 900 with 0.08em spacing. */
+   R and O span 0.69em–2.27em of "FROGE" in Outfit 900 with 0.08em spacing.
+   In the SVG, 100 units = 1.6em; R is centred at x 23, O at x 74, cap tops at y -49. */
 .brand-mark {
   position: relative;
   display: inline-block;
@@ -89,14 +91,15 @@ main,
 
 .brand-smile {
   position: absolute;
-  left: 0.66em;
-  bottom: -0.5em;
-  width: 1.6em;
-  height: 0.42em;
+  left: -0.348em;
+  top: -0.426em;
+  width: 2.608em;
+  height: 2.144em;
   overflow: visible;
+  pointer-events: none;
   fill: none;
   stroke: url(#smile-ink);
-  stroke-width: 6;
+  stroke-width: 4.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -159,12 +162,12 @@ main,
 }
 
 /* tagline under the logo, which is also the tabs: STEELMINT · MARKET · MINT.
-   The text clears the swap smile; the taller tap area hangs below without
+   The text clears the swap squiggle; the taller tap area hangs below without
    making the header any taller */
 .brand-line {
   display: flex;
   align-items: center;
-  margin: 11px 0 -6px;
+  margin: 17px 0 -6px;
   white-space: nowrap;
 }
 
