@@ -1,0 +1,138 @@
+// Steelmint ▾: the categories of things an ordinal could be made into
+// (products.ts). On a laptop the categories sit beside the open one's tiles;
+// on a phone you pick a category, then see its tiles with a way back.
+// Every tile opens the "come cook it" card, since none of it is made yet.
+
+import { CATEGORIES, onWhat, type Category, type Product } from './products'
+
+export type CookCard = { what: string; title?: string; lead?: string; go?: string }
+
+const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T
+
+const POT = '<path d="M4 10h16M6 10v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7M10 7.5a2 1.2 0 0 1 4 0"/>'
+const CHEVRON = '<path d="M9 5l7 7-7 7"/>'
+
+function svg(paths: string, cls: string) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  s.setAttribute('viewBox', '0 0 24 24')
+  s.setAttribute('aria-hidden', 'true')
+  s.setAttribute('class', cls)
+  s.innerHTML = paths // our own constant icons, never data
+  return s
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) {
+  const e = document.createElement(tag)
+  e.className = cls
+  if (text !== undefined) e.textContent = text
+  return e
+}
+
+// the phone layout drills in; the laptop one shows both panes at once
+const twoPanes = matchMedia('(min-width: 761px)')
+
+export function initProductMenu(cook: (card: CookCard) => void) {
+  const tab = $<HTMLButtonElement>('#steelmint')
+  const menu = $<HTMLDialogElement>('#pmenu')
+  const cats = $('#pmenu-cats')
+  const grid = $('#pmenu-grid')
+  let open = CATEGORIES[0]
+
+  const catButtons = CATEGORIES.map((c) => {
+    const b = el('button', 'pmenu-cat')
+    b.type = 'button'
+    b.append(svg(c.icon, 'pmenu-icon'), el('span', 'pmenu-cat-name', c.name), el('span', 'pmenu-cat-count', `${c.items.length} cooking`), svg(CHEVRON, 'pmenu-chev'))
+    b.addEventListener('click', () => {
+      show(c)
+      menu.classList.add('drill')
+      if (!twoPanes.matches) $('#pmenu-back').focus()
+    })
+    cats.append(b)
+    return b
+  })
+
+  function tile(p: Product) {
+    const b = el('button', p.blurb ? 'pmenu-tile wide' : 'pmenu-tile')
+    b.type = 'button'
+    const words = el('span', 'pmenu-tile-words')
+    words.append(el('span', 'pmenu-tile-name', p.name))
+    if (p.blurb) words.append(el('span', 'pmenu-tile-blurb', p.blurb))
+    words.append(el('span', 'pmenu-tile-soon', 'Open for cooking'))
+    b.append(svg(POT, 'pmenu-pot'), words)
+    b.addEventListener('click', () => {
+      close(false)
+      cook({
+        what: p.name,
+        title: `Want your ordinal on ${onWhat(p)}?`,
+        lead: 'Nobody makes these yet. How they look, who makes them and what they cost',
+        go: 'Cook it ',
+      })
+    })
+    return b
+  }
+
+  function show(c: Category) {
+    open = c
+    // on a laptop a category is a choice that stays shown; on a phone it opens a view
+    CATEGORIES.forEach((x, i) => {
+      if (twoPanes.matches) catButtons[i].setAttribute('aria-pressed', String(x === c))
+      else catButtons[i].removeAttribute('aria-pressed')
+    })
+    $('#pmenu-title').textContent = c.name
+    $('#pmenu-count').textContent = `${c.items.length} open for cooking`
+    $('#pmenu-cook').firstChild!.textContent = `Cook ${c.name} on OpenCook `
+    grid.replaceChildren(...c.items.map(tile))
+  }
+
+  // hang the menu just under the tabs, inside the window
+  function place() {
+    const r = tab.getBoundingClientRect()
+    const top = Math.round(r.bottom + 10)
+    menu.style.top = `${top}px`
+    const left = twoPanes.matches ? Math.max(12, Math.round(r.left - 10)) : 12
+    menu.style.left = `${left}px`
+    menu.style.width = `min(900px, ${innerWidth - left - 12}px)`
+    menu.style.maxHeight = `calc(100dvh - ${top + 12}px)`
+  }
+
+  function close(restore = true) {
+    if (!menu.open) return
+    menu.close()
+    if (restore) tab.focus()
+  }
+
+  menu.addEventListener('close', () => tab.setAttribute('aria-expanded', 'false'))
+
+  tab.addEventListener('click', () => {
+    if (menu.open) return close()
+    menu.classList.remove('drill')
+    show(open)
+    place()
+    menu.showModal()
+    tab.setAttribute('aria-expanded', 'true')
+    catButtons[CATEGORIES.indexOf(open)].focus()
+  })
+
+  $('#pmenu-back').addEventListener('click', () => {
+    menu.classList.remove('drill')
+    catButtons[CATEGORIES.indexOf(open)].focus()
+  })
+
+  // a tap on the dimmed page around it closes it
+  menu.addEventListener('click', (e) => {
+    if (e.target !== menu) return
+    const r = menu.getBoundingClientRect()
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close()
+  })
+
+  addEventListener('resize', () => menu.open && place())
+
+  // crossing between phone and laptop can hide whatever had focus (a tile, the
+  // back button), so hand it to the open category
+  twoPanes.addEventListener('change', () => {
+    if (!menu.open) return
+    show(open)
+    const f = document.activeElement as HTMLElement | null
+    if (!f || !menu.contains(f) || f.offsetParent === null) catButtons[CATEGORIES.indexOf(open)].focus()
+  })
+}

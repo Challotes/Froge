@@ -6,7 +6,7 @@ import type { CardItem } from './feed'
 
 export interface Featured {
   name: string
-  /** where people get one: shown as "Get one on <site>" */
+  /** where people get one: shown as "Get a NOOGIE on <site>" */
   site: string
   /** GorillaPool search filter for the collection's items */
   filter: object
@@ -21,8 +21,6 @@ export interface Featured {
   /** the page for one item */
   link: (item: CardItem) => string
 }
-
-const ONESAT_MARKET = 'Get one on 1Sat Market'
 
 export const FEATURED: Featured[] = [
   {
@@ -74,16 +72,39 @@ export function featuredOf(item: CardItem) {
 }
 
 /**
- * The link under a card: to the exact item where it can be bought, worded
- * "View on" for the visitor's own cards. Null when there's nowhere to send them.
+ * One item of a collection, from its plural name: "a NOOGIE", "an Apu Fox",
+ * "a Frog Cartel". Names come from minters, so this is a rule, not a list.
+ */
+export function oneOf(collection: string) {
+  const name = collection.trim()
+  const one = /(x|ch|sh|ss)es$/i.test(name)
+    ? name.slice(0, -2) // Foxes, Witches
+    : /[^sui]s$/i.test(name)
+      ? name.slice(0, -1) // NOOGIES, Zombies, Dragons; not Boss, Octopus, Iris
+      : name
+  return `${/^[aeiou]/i.test(one) ? 'an' : 'a'} ${one}`
+}
+
+// longer than this won't fit the pill on a small phone
+const MAX_LABEL = 30
+
+/**
+ * The link under a card: to the exact item where it can be had, worded
+ * "Get a NOOGIE on Twetch", or "View on" for the visitor's own cards.
+ * Null when there's nowhere to send them.
  */
 export function partnerLink(item: CardItem, owned: boolean): { url: string; text: string } | null {
   if (item.invite) return null
-  const verb = owned ? 'View on' : 'Get one on'
-  if (item.twetch) return { url: twetchLink(item.twetch.collection, item.twetch.number), text: `${verb} Twetch` }
-  const f = featuredOf(item)
-  if (!f) return null
-  // "Get one at Insert Arcade" reads better than "on"
-  const text = owned ? `View on ${f.site}` : f.site === '1Sat Market' ? ONESAT_MARKET : `Get one at ${f.site}`
-  return { url: f.link(item), text }
+  const twetch = item.twetch
+  const f = twetch ? undefined : featuredOf(item)
+  if (!twetch && !f) return null
+  const site = twetch ? 'Twetch' : f!.site
+  // "at Insert Arcade" reads better than "on"; marketplaces are "on"
+  const where = `${site === 'Insert Arcade' ? 'at' : 'on'} ${site}`
+  let text = `View ${where}`
+  if (!owned) {
+    text = `Get ${oneOf(item.collection)} ${where}`
+    if (text.length > MAX_LABEL) text = `Get this NFT ${where}`
+  }
+  return { url: twetch ? twetchLink(twetch.collection, twetch.number) : f!.link(item), text }
 }

@@ -4,7 +4,8 @@
 // The order, repeating: 4 recently traded, then 1 featured collection (taking
 // turns). The "Your collection here" card is the 6th, then every 12th after.
 // Brand-new trades and mints go to the front of the traded line. When there
-// aren't enough trades, random Frog Cartel and NOOGIES fill in, unlabelled.
+// aren't enough trades, random Frog Cartel and NOOGIES fill in, unlabelled
+// (they still link to Twetch).
 //
 // Sources (all public, browser-callable, no keys):
 //  - Twetch market sales and collection mint counts (undocumented, may change)

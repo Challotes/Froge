@@ -10,6 +10,7 @@ import { setThumbSrc } from './thumbs'
 import { LiveFeed } from './live'
 import { partnerLink } from './featured'
 import { OPENCOOK } from './inviteCard'
+import { initProductMenu, type CookCard } from './productMenu'
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T
 
@@ -111,17 +112,16 @@ function onReveal(item: CardItem) {
 }
 
 // --- link back to where the card can be had --------------------------------------
-// Live cards link to their marketplace ("Get one on Twetch"), the visitor's own to
-// theirs ("View on"), the invite card to OpenCook. Filler cards get nothing.
+// Live cards link to their marketplace ("Get a NOOGIE on Twetch"), the visitor's own to
+// theirs ("View on"), the invite card to OpenCook. Random Frog Cartel and NOOGIES
+// filler know their Twetch item too, so they link there.
 const POT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M6 10v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7M10 7.5a2 1.2 0 0 1 4 0" /></svg>'
 
 function showPartner(item: CardItem) {
   const owned = mine.has(item.id)
   const link = item.invite
     ? { url: OPENCOOK, text: 'Add it on OpenCook' }
-    : item.badge || owned
-      ? partnerLink(item, owned)
-      : null
+    : partnerLink(item, owned)
   partner.hidden = !link
   // no rarity or rank to show: don't leave a gap before the link
   meta.style.display = link && !meta.textContent ? 'none' : ''
@@ -661,17 +661,20 @@ function closeSheets(restore = true) {
   if (restore) lastFocus?.focus()
 }
 
-// Market and Mint aren't built: each opens a card inviting people to cook it on OpenCook
+// Market, Mint, Games, Music and every Steelmint product aren't built: each
+// opens a card inviting people to cook it on OpenCook
 const cooking = $<HTMLDialogElement>('#cooking')
-for (const tab of document.querySelectorAll<HTMLElement>('[data-cook]')) {
-  tab.addEventListener('click', () => {
-    const what = tab.dataset.cook!
-    $('#cooking-what').textContent = what
-    $('#cooking-name').textContent = what
-    $('#cooking-go').firstChild!.textContent = what === 'Market' ? 'Cook the Market ' : `Cook ${what} `
-    cooking.showModal()
-  })
+function openCooking({ what, title, lead, go }: CookCard) {
+  $('#cooking-what').textContent = what
+  $('#cooking-title').textContent = title ?? 'Come cook something new and fun'
+  $('#cooking-lead').textContent = lead ?? `There’s no Froge ${what} yet. Whether there ever is, and how it works,`
+  $('#cooking-go').firstChild!.textContent = go ?? (what === 'Market' ? 'Cook the Market ' : `Cook ${what} `)
+  cooking.showModal()
 }
+for (const tab of document.querySelectorAll<HTMLElement>('[data-cook]')) {
+  tab.addEventListener('click', () => openCooking({ what: tab.dataset.cook! }))
+}
+initProductMenu(openCooking)
 cooking.querySelector('.cooking-x')!.addEventListener('click', () => cooking.close())
 // a tap on the dimmed page around the card closes it
 cooking.addEventListener('click', (e) => {
@@ -1201,7 +1204,7 @@ pauseBtn.addEventListener('click', () => {
 })
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeSheets()
-  if ((e.target as HTMLElement).tagName === 'INPUT' || document.querySelector('.sheet.open') || cooking.open) return
+  if ((e.target as HTMLElement).tagName === 'INPUT' || document.querySelector('.sheet.open') || document.querySelector('dialog[open]')) return
   if (e.key === 'ArrowRight' || e.key === ' ') {
     e.preventDefault()
     fwdBtn.click()

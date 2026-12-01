@@ -39,11 +39,14 @@
         <span class="brand-tag" aria-hidden="true"><span class="brand-proof">Proof</span><span class="brand-fun">.fun</span></span>
         <span class="alpha" aria-hidden="true" title="Froge is still being built: checkout isn’t open yet">Alpha</span>
       </div>
-      <!-- the tagline doubles as the tabs; Market and Mint aren't built, they open the "come cook it" card -->
+      <!-- the tagline doubles as the tabs. Steelmint drops down to what an ordinal
+           could be made into; the rest aren't built and open the "come cook it" card -->
       <nav class="brand-line" aria-label="Froge sections">
-        <span class="tab on" aria-current="page">Steelmint</span><span class="sep" aria-hidden="true">·</span>
+        <button type="button" id="steelmint" class="tab on" aria-current="page" aria-haspopup="dialog" aria-expanded="false" aria-controls="pmenu">Steelmint<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button><span class="sep" aria-hidden="true">·</span>
         <button type="button" class="tab" data-cook="Market" aria-haspopup="dialog">Market<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M6 10v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7M10 7.5a2 1.2 0 0 1 4 0" /></svg></button><span class="sep" aria-hidden="true">·</span>
-        <button type="button" class="tab" data-cook="Mint" aria-haspopup="dialog">Mint<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M6 10v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7M10 7.5a2 1.2 0 0 1 4 0" /></svg></button>
+        <button type="button" class="tab" data-cook="Mint" aria-haspopup="dialog">Mint<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M6 10v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7M10 7.5a2 1.2 0 0 1 4 0" /></svg></button><span class="sep" aria-hidden="true">·</span>
+        <button type="button" class="tab" data-cook="Games" aria-haspopup="dialog">Games<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M6 10v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7M10 7.5a2 1.2 0 0 1 4 0" /></svg></button><span class="sep" aria-hidden="true">·</span>
+        <button type="button" class="tab" data-cook="Music" aria-haspopup="dialog">Music<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M6 10v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7M10 7.5a2 1.2 0 0 1 4 0" /></svg></button>
       </nav>
       </div>
       <form id="address-form" class="lookup" autocomplete="off">
@@ -156,9 +159,27 @@
       <svg class="pot" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 28h44M14 28v18a8 8 0 0 0 8 8h20a8 8 0 0 0 8-8V28M8 34h6M50 34h6" /><path d="M26 24a6 3 0 0 1 12 0" /></svg>
       <p class="cooking-eyebrow"><span id="cooking-what">Market</span> · Open for cooking</p>
       <h2 id="cooking-title">Come cook something new and fun</h2>
-      <p class="cooking-text">There’s no Froge <span id="cooking-name">Market</span> yet. Whether there ever is, and how it works, is up to the contributors on <span class="ocw"><span>Open</span>Cook</span>.</p>
+      <p class="cooking-text"><span id="cooking-lead">There’s no Froge Market yet. Whether there ever is, and how it works,</span> is up to the contributors on <span class="ocw"><span>Open</span>Cook</span>.</p>
       <a id="cooking-go" class="cooking-go" href="https://www.opencook.fun" target="_blank" rel="noopener">Cook the Market <span aria-hidden="true">→</span></a>
       <p class="cooking-sign"><span class="ocw"><span>Open</span>Cook</span><small>no boomers</small></p>
+    </dialog>
+
+    <!-- Steelmint ▾ (productMenu.ts): categories, then each one's tiles, all open for cooking -->
+    <dialog id="pmenu" class="pmenu" aria-label="Steelmint: what your ordinal could be made into">
+      <div class="pmenu-cats">
+        <p class="pmenu-lead">Put your ordinal on…</p>
+        <div id="pmenu-cats" class="pmenu-catlist"></div>
+        <p class="pmenu-note">Everything here is open for cooking on <span class="ocw"><span>Open</span>Cook</span></p>
+      </div>
+      <div class="pmenu-items">
+        <div class="pmenu-head">
+          <button type="button" id="pmenu-back" class="pmenu-back" aria-label="Back to categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+          <h2 id="pmenu-title">Cards</h2>
+          <span id="pmenu-count" class="pmenu-count"></span>
+        </div>
+        <div id="pmenu-grid" class="pmenu-grid"></div>
+        <a id="pmenu-cook" class="pmenu-cook" href="https://www.opencook.fun" target="_blank" rel="noopener">Cook Cards on OpenCook <span aria-hidden="true">→</span></a>
+      </div>
     </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>

@@ -2096,3 +2096,388 @@ main {
     animation: none;
   }
 }
+
+/* --- Steelmint ▾ (productMenu.ts): what an ordinal could be made into ----------- */
+
+/* the chevron on the Steelmint tab, in place of the amber pot the others carry */
+.brand-line .chev {
+  width: 11px;
+  height: 11px;
+  margin-left: 1px;
+  stroke: var(--pink);
+  stroke-width: 3;
+  transition: rotate 0.2s ease;
+}
+
+.brand-line .tab[aria-expanded='true'] .chev {
+  rotate: 180deg;
+}
+
+/* phones: five tabs don't fit beside the cart, so they get their own row under
+   the logo and the cart stays up beside it */
+@media (max-width: 600px) {
+  .brand-col {
+    display: contents;
+  }
+  .top > .cart-btn {
+    order: 1;
+    margin-left: auto;
+  }
+  .brand-line {
+    order: 2;
+    flex-basis: 100%;
+    margin: -4px 0 -6px;
+  }
+}
+
+/* and only fit at all with tighter letters and dots, tighter still on small phones */
+@media (max-width: 440px) {
+  .brand-line .tab {
+    letter-spacing: 0.15em;
+  }
+  .brand-line .sep {
+    margin: 0 5px;
+  }
+}
+
+@media (max-width: 370px) {
+  .brand-line .tab {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+  .brand-line .sep {
+    margin: 0 3px;
+  }
+}
+
+/* hangs under the tabs (top and left set in productMenu.ts) */
+.pmenu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(900px, calc(100vw - 24px));
+  max-width: none;
+  padding: 0;
+  overflow: hidden auto;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 63, 216, 0.3);
+  background: #0f0a1a;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  color: var(--ink);
+}
+
+.pmenu[open] {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  animation: cooking-in 0.18s ease-out;
+}
+
+.pmenu::backdrop {
+  background: rgba(5, 3, 10, 0.6);
+}
+
+.pmenu-cats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border-right: 1px solid rgba(190, 160, 255, 0.14);
+}
+
+.pmenu-lead {
+  margin: 2px 12px 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pmenu-catlist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pmenu-cat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  backdrop-filter: none;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: left;
+}
+
+.pmenu-cat:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.pmenu-cat[aria-pressed='true'] {
+  background: rgba(255, 63, 216, 0.18);
+  color: #fff;
+  font-weight: 700;
+}
+
+.pmenu-cat-name {
+  flex: 1;
+}
+
+.pmenu-cat-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8f86ad;
+}
+
+.pmenu-icon,
+.pmenu-chev,
+.pmenu-pot,
+.pmenu-back svg {
+  flex: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pmenu-icon {
+  width: 22px;
+  height: 22px;
+  stroke: var(--cyan);
+  stroke-width: 2;
+}
+
+/* the chevron only means something on a phone, where a category opens its own view */
+.pmenu-chev {
+  display: none;
+  width: 14px;
+  height: 14px;
+  stroke: var(--muted);
+  stroke-width: 2.6;
+}
+
+.pmenu-note {
+  margin: 12px 12px 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.pmenu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+}
+
+.pmenu-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pmenu-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.pmenu-count {
+  font-size: 13px;
+  color: var(--oc-amber);
+}
+
+.pmenu-back {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  backdrop-filter: none;
+}
+
+.pmenu-back svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2.6;
+}
+
+.pmenu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+/* every product: dashed OpenCook amber, because it's open for cooking */
+.pmenu-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 108px;
+  padding: 14px;
+  border: 1px dashed rgba(251, 191, 36, 0.45);
+  border-radius: 16px;
+  background: rgba(251, 191, 36, 0.04);
+  backdrop-filter: none;
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+}
+
+.pmenu-tile:hover {
+  border-color: var(--oc-amber);
+  background: rgba(251, 191, 36, 0.09);
+}
+
+.pmenu-tile.wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 0;
+  border-color: rgba(251, 191, 36, 0.6);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.pmenu-tile.wide .pmenu-pot {
+  width: 30px;
+  height: 30px;
+}
+
+.pmenu-pot {
+  width: 20px;
+  height: 20px;
+  stroke: var(--oc-amber);
+  stroke-width: 2;
+}
+
+.pmenu-tile-words {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pmenu-tile-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.pmenu-tile-blurb {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.pmenu-tile-soon {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--oc-amber);
+}
+
+.pmenu-cook {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--oc-amber);
+  color: #1a1206;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.pmenu-cook:hover {
+  background: var(--oc-amber-d);
+}
+
+.pmenu-cat:focus-visible,
+.pmenu-tile:focus-visible,
+.pmenu-cook:focus-visible,
+.pmenu-back:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* phones: one pane at a time. Categories first; a category opens its tiles */
+@media (max-width: 760px) {
+  .pmenu[open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pmenu-cats {
+    padding: 10px 6px;
+    background: none;
+    border-right: 0;
+  }
+  .pmenu-chev {
+    display: block;
+  }
+  .pmenu-cat[aria-pressed='true'] {
+    background: none;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .pmenu-cat {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .pmenu-items {
+    display: none;
+    padding: 14px;
+    gap: 12px;
+  }
+  .pmenu.drill .pmenu-cats {
+    display: none;
+  }
+  .pmenu.drill .pmenu-items {
+    display: flex;
+  }
+  .pmenu-back {
+    display: grid;
+  }
+  .pmenu-head h2 {
+    font-size: 20px;
+  }
+  .pmenu-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pmenu-tile {
+    min-height: 96px;
+    padding: 10px;
+  }
+  .pmenu-tile-soon {
+    font-size: 11px;
+  }
+  .pmenu-cook {
+    align-self: stretch;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 370px) {
+  .pmenu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pmenu[open] {
+    animation: none;
+  }
+  .brand-line .chev {
+    transition: none;
+  }
+}

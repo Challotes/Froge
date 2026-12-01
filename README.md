@@ -17,7 +17,9 @@ Live at [frogeproof.fun](https://www.frogeproof.fun).
   on BSV now: four recently traded cards (Twetch market and featured 1Sat
   collections), then one from a featured collection, over and over. New Twetch
   mints join during a drop. Each card says what it is ("Recently traded",
-  "Featured", "Just minted") and links to where you can get one. The 6th card,
+  "Featured", "Just minted") and links to that NFT where it can be had ("Get a
+  NOOGIE on Twetch", "Get a Pixel Fox on 1Sat Market"); the random Frog Cartel
+  and NOOGIES that fill in when trades run short link to Twetch too. The 6th card,
   then every 12th, is a "Your collection here" card inviting anyone to suggest
   a collection on OpenCook: a steel blank with OpenCook's pot on the front, and
   OpenCook's name and a QR to it on the back. Tapping it opens OpenCook.
@@ -29,14 +31,26 @@ Live at [frogeproof.fun](https://www.frogeproof.fun).
   Classic and Full art under the card's name.
 - **Cart** with a bulk price ladder: $20 for the first card, $15 for the
   second, $10 for each card after that.
+- **Steelmint ▾: what an ordinal could be made into.** The Steelmint tab opens
+  a menu of product categories (Cards, Wear, Hats, Carry, Desk & home, Wall,
+  Flair), 44 items in all, gathered from the OpenCook discussion. Cards holds
+  the card materials and finishes and the NFC cash card. On a laptop the
+  categories sit beside the open one's tiles; on a phone you pick a category,
+  then see its tiles. Every tile is marked "Open for cooking" and opens a card
+  inviting people to cook it on OpenCook; each category ends with "Cook
+  <category> on OpenCook".
+- **Tabs:** Steelmint · Market · Mint · Games · Music. Market, Mint, Games and
+  Music aren't built; each opens the "come cook it" card.
 
 Only the current owner of an ordinal can order a steelmint of it.
 
 ## Status
 
-The gallery, cards and cart work today. Checkout, payments and the Steelmint
-certificate (an ordinal that proves each physical card is genuine) are being
-designed and are **not built yet**; the checkout button is a placeholder.
+The gallery, cards, cart and live landing page work today. Checkout, payments
+and the Steelmint certificate (an ordinal that proves each physical card is
+genuine) are being designed and are **not built yet**; the checkout button is a
+placeholder. Nothing in the Steelmint menu can be ordered yet: it shows what
+could be made, for contributors to cook.
 
 ## Run it
 
@@ -83,6 +97,20 @@ Why things are the way they are, so changes don't undo them by accident.
   are mostly tokens, names and text, and nobody moderates them, so 1Sat cards
   come only from the list in `src/featured.ts`. Adding a collection is one
   entry there; anyone can suggest one, and the owner approves it.
+- **Card links name the item, not "one".** "Get one on Twetch" could read as
+  the physical card, so the link says what you'd get: "Get a NOOGIE on
+  Twetch". The item word is made from the collection's name (`oneOf` in
+  `src/featured.ts`: drop the plural, pick "a" or "an"), so new collections
+  need no list. Labels over 30 characters fall back to "Get this NFT on …" to
+  fit a phone. The visitor's own cards say "View on …".
+- **Every product is open for cooking.** The Steelmint menu (`src/products.ts`)
+  lists what an ordinal could become, but none of it is made or priced, the
+  steel card included, so every tile opens the OpenCook card instead of a cart.
+  (Add to cart under the frog still collects steel cards of your own ordinals,
+  but checkout isn't built.) Which products get made, and how, is up to the
+  contributors. Packs, graded
+  cards and licensed copies belong to Market, and new collections and trophy
+  cards to Mint, so they aren't in the menu.
 - **Every live source fails on its own** (`src/live.ts`): if Twetch or
   GorillaPool stops answering, the others carry on, and random Frog Cartel and
   NOOGIES cards fill in. Checks pause while the tab is hidden.
@@ -124,7 +152,9 @@ Twetch.
 
 | File | What it does |
 |---|---|
-| `src/main.ts` | Page wiring: search, gallery, cart drawer |
+| `src/main.ts` | Page wiring: search, gallery, cart drawer, the "come cook it" card |
+| `src/products.ts` | The Steelmint menu's categories and products |
+| `src/productMenu.ts` | The Steelmint ▾ menu: categories, tiles, the phone and laptop layouts |
 | `src/stage.ts` | The three.js scene: frog, card and flip animation |
 | `src/hand.ts` | Puppet-warp of the frog's hands around the card |
 | `src/cardArt.ts` | Paints card fronts and backs (badge, QR, wordmark) |
