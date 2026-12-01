@@ -14,6 +14,11 @@ the way they are) and the table of files.
 - `src/cardArt.ts` paints the classic front and the back onto canvases;
   `src/fullArt.ts` paints the full-art front and decides which layout a card
   gets. Each face is a pair: the art, and a foil mask (white = shiny metal).
+- `src/live.ts` fills the landing page (no wallet looked up) with live cards:
+  recent Twetch trades, featured 1Sat collections (`src/featured.ts`, one entry
+  per collection) and new Twetch mints, in a fixed order with the "Your
+  collection here" card (`src/inviteCard.ts`). A lookup swaps it for the owner's
+  cards and stops its polling (`setFeed` in `src/main.ts`).
 - `src/stage.ts` is the three.js scene: it takes painted faces as textures and
   never needs to know about Bitcoin.
 - `src/main.ts` wires the page: search, gallery, cart, the HUD under the card.

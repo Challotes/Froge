@@ -362,7 +362,7 @@ function isPale(a: CanvasRenderingContext2D, x: number, y: number, w: number, h:
 const QR_MM = 11 // one step above the smallest size that scanned on every back in testing (10 mm)
 
 /** Froge's mark at the bottom centre of the back: the site's wordmark, with the QR above it. */
-function paintFrogeMark(a: CanvasRenderingContext2D, f: CanvasRenderingContext2D, url: string) {
+export function paintFrogeMark(a: CanvasRenderingContext2D, f: CanvasRenderingContext2D, url: string) {
   const cx = CW / 2
   const baseline = CH - M - 3.2 * MM
   const fontPx = 4.6 * MM

@@ -19,7 +19,8 @@ Live at [frogeproof.fun](https://www.frogeproof.fun).
   mints join during a drop. Each card says what it is ("Recently traded",
   "Featured", "Just minted") and links to where you can get one. The 6th card,
   then every 12th, is a "Your collection here" card inviting anyone to suggest
-  a collection on OpenCook.
+  a collection on OpenCook: a steel blank with OpenCook's pot on the front, and
+  OpenCook's name and a QR to it on the back. Tapping it opens OpenCook.
 - **Cards in Twetch's design.** The 63 × 88 mm layout, rarity colours, traits
   and collection backs follow Twetch's own cards. Each steelmint adds a foil
   edition badge on the front and a STEELMINT QR + FROGE mark on the back.

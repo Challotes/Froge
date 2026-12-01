@@ -3,7 +3,7 @@
 // It isn't an ordinal: no edition badge, no Add to cart, no traits.
 
 import type { CardItem } from './feed'
-import { canvasPair, CH, CW, M, paintBorder, R, rounded, type Face } from './cardArt'
+import { canvasPair, CH, CW, M, paintBorder, paintFrogeMark, R, rounded, type Face } from './cardArt'
 
 export const OPENCOOK = 'https://www.opencook.fun'
 
@@ -97,15 +97,15 @@ export function paintInviteFront(item: CardItem): Face {
   // the ask
   a.textAlign = 'center'
   a.fillStyle = '#fff'
-  a.font = `800 ${IW * 0.074}px ${OUTFIT}`
-  a.fillText('Give us an ordinal', cx, sy + sh + IH * 0.1)
-  a.font = `700 ${IW * 0.048}px ${OUTFIT}`
+  a.font = `800 ${IW * 0.088}px ${OUTFIT}`
+  a.fillText('Give us an ordinal', cx, sy + sh + IH * 0.105)
+  a.font = `700 ${IW * 0.066}px ${OUTFIT}`
   const on = 'on '
   const open = 'Open'
   const cook = 'Cook'
   const w = (t: string) => a.measureText(t).width
   let x = cx - (w(on) + w(open) + w(cook)) / 2
-  const y = sy + sh + IH * 0.165
+  const y = sy + sh + IH * 0.18
   a.textAlign = 'left'
   for (const [t, c] of [[on, AMBER], [open, '#fff'], [cook, AMBER]]) {
     a.fillStyle = c
@@ -119,10 +119,72 @@ export function paintInviteFront(item: CardItem): Face {
   a.fillText(item.title, M + IW * 0.07, M + IH - IH * 0.055)
   a.restore()
 
-  // the plus shimmers like the border
+  // only the border and the plus shimmer: foil over the dark steel would fog the words
+  rounded(f, M, M, IW, IH, R)
+  f.fillStyle = '#000'
+  f.fill()
   f.beginPath()
   f.arc(cx, py, pr, 0, Math.PI * 2)
   f.fillStyle = '#fff'
   f.fill()
+  return { art, foil }
+}
+
+/** The back: OpenCook's pot and name, big, and Froge's mark with a QR to OpenCook. */
+export function paintInviteBack(): Face {
+  const { art, foil, a, f } = canvasPair()
+  paintBorder(a, f, STEEL)
+  a.save()
+  rounded(a, M, M, IW, IH, R)
+  a.clip()
+  const g = a.createRadialGradient(CW / 2, CH * 0.36, 0, CW / 2, CH * 0.36, IH * 0.75)
+  g.addColorStop(0, '#2b2210')
+  g.addColorStop(0.55, '#141019')
+  g.addColorStop(1, '#09080d')
+  a.fillStyle = g
+  a.fillRect(M, M, IW, IH)
+
+  // the pot, large, glowing amber
+  const cx = CW / 2
+  const ps = IW * 0.02
+  a.save()
+  a.translate(cx - 12 * ps, CH * 0.2 - 12 * ps)
+  a.scale(ps, ps)
+  a.shadowColor = 'rgba(251,191,36,0.6)'
+  a.shadowBlur = 6
+  a.strokeStyle = AMBER
+  a.lineWidth = 2
+  a.lineCap = 'round'
+  a.lineJoin = 'round'
+  a.stroke(POT)
+  a.restore()
+
+  // "OpenCook", as on the site: Open in white, Cook in amber
+  a.font = `900 ${IW * 0.15}px ${OUTFIT}`
+  const open = 'Open'
+  const cook = 'Cook'
+  const wo = a.measureText(open).width
+  const wc = a.measureText(cook).width
+  const y = CH * 0.44
+  a.fillStyle = '#fff'
+  a.fillText(open, cx - (wo + wc) / 2, y)
+  a.fillStyle = AMBER
+  a.fillText(cook, cx - (wo + wc) / 2 + wo, y)
+
+  a.textAlign = 'center'
+  a.fillStyle = '#fff'
+  a.font = `700 ${IW * 0.07}px ${OUTFIT}`
+  a.fillText('Give us an ordinal', cx, y + IH * 0.09)
+  a.fillStyle = 'rgba(255,255,255,0.7)'
+  a.font = `600 ${IW * 0.05}px ${OUTFIT}`
+  a.fillText('opencook.fun', cx, y + IH * 0.145)
+  a.textAlign = 'left'
+  a.restore()
+
+  // as on every back, plain print inside the border
+  rounded(f, M, M, IW, IH, R)
+  f.fillStyle = '#000'
+  f.fill()
+  paintFrogeMark(a, f, OPENCOOK) // its QR goes to OpenCook
   return { art, foil }
 }

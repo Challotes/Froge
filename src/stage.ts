@@ -9,7 +9,7 @@ import * as THREE from 'three'
 import { CARD_ASPECT, CORNER, loadBack, paintBack, paintFront, type Face } from './cardArt'
 import { twetchTraits, type CardItem } from './feed'
 import { layoutOf, paintFullFront } from './fullArt'
-import { paintInviteFront } from './inviteCard'
+import { paintInviteBack, paintInviteFront } from './inviteCard'
 import { CARD_GRIP, createWarpUniforms, HandRig, Spring, warpMaterial, type HandCue, type WarpUniforms } from './hand'
 
 // --- solved camera + card pose ----------------------------------------------
@@ -223,7 +223,7 @@ async function cardTextures(item: CardItem, img: HTMLImageElement | null) {
   // Twetch's trait list, if it answers quickly; otherwise the chain's
   await Promise.race([twetchTraits(item), new Promise((r) => setTimeout(r, 2500))])
   if (img) artOf.set(item, img)
-  const back = paintBack(item, await loadBack(item))
+  const back = item.invite ? paintInviteBack() : paintBack(item, await loadBack(item))
   return { front: faceTextures(frontFace(item, img)), back: faceTextures(back) }
 }
 type CardTex = Awaited<ReturnType<typeof cardTextures>>
