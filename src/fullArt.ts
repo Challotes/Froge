@@ -69,7 +69,7 @@ export function paintFullFront(item: CardItem, img: HTMLImageElement, edition = 
   const k = Math.max(IW / img.naturalWidth, IH / img.naturalHeight)
   const w = img.naturalWidth * k
   const h = img.naturalHeight * k
-  a.imageSmoothingEnabled = k < 2 // keep small pixel art crisp
+  a.imageSmoothingEnabled = !item.pixelArt && k < 2 // keep pixel art crisp
   a.drawImage(img, M + (IW - w) / 2, M + (IH - h) / 2, w, h)
   a.imageSmoothingEnabled = true
 

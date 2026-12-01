@@ -228,7 +228,7 @@ export function paintFront(item: CardItem, img: HTMLImageElement | null, edition
     const k = Math.min(ART / img.naturalWidth, ART / img.naturalHeight)
     const w = img.naturalWidth * k
     const h = img.naturalHeight * k
-    a.imageSmoothingEnabled = k < 2 // keep small pixel art crisp
+    a.imageSmoothingEnabled = !item.pixelArt && k < 2 // keep pixel art crisp
     a.drawImage(img, M + (ART - w) / 2, M + (ART - h) / 2, w, h)
     a.imageSmoothingEnabled = true
   }

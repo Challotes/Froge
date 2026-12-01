@@ -8,9 +8,13 @@ const B_PREFIX = '19HxigV4QyBv3tHpQVcUEQyq1pzZVdoAut'
 const cache = new Map<string, Promise<string | null>>()
 let queue: Promise<unknown> = Promise.resolve() // spaced out so a big gallery doesn't flood the indexer
 
-/** The ORDFS file URL's txid, if it's one we know how to recover. */
+/** The B:// file's txid in an ORDFS or Twetch media URL, if it's one we know how to recover. */
 export function bTxid(url: string) {
-  return url.match(/^https:\/\/ordfs\.network\/([0-9a-f]{64})$/)?.[1] ?? null
+  return (
+    url.match(/^https:\/\/ordfs\.network\/([0-9a-f]{64})$/)?.[1] ??
+    url.match(/^https:\/\/api\.twetch\.com\/v1\/media\/([0-9a-f]{64})\.jpg/)?.[1] ??
+    null
+  )
 }
 
 /** Point an <img> at `url`, recovering from the chain if ORDFS can't serve it. */

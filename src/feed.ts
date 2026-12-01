@@ -46,6 +46,12 @@ export interface CardItem {
   twetch?: { collection: string; number: number }
   /** the owner's pick of front layout (fullArt.ts); unset = the default for its art */
   layout?: 'classic' | 'full'
+  /** landing page only: what the card is ("Recently traded", "Featured", "Just minted"); unset = filler */
+  badge?: string
+  /** upscaled pixel art: painted without smoothing */
+  pixelArt?: boolean
+  /** the "Your collection here" card, not an ordinal (inviteCard.ts) */
+  invite?: boolean
 }
 
 const collectionQuery = () =>
@@ -457,7 +463,7 @@ function collectionInfo(collectionId: string) {
  * only publishes ranks the rarity tier that rank falls in, and a name for
  * unnamed collection items.
  */
-async function fillRarity(items: CardItem[]) {
+export async function fillRarity(items: CardItem[]) {
   const wanted = items.filter((i) => i.collectionId && ((i.rank && !i.series) || unnamed.has(i)))
   const ids = [...new Set(wanted.map((i) => i.collectionId!))]
   const known = new Map(await Promise.all(ids.map(async (id) => [id, await collectionInfo(id)] as const)))

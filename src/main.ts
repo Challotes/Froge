@@ -7,6 +7,9 @@ import { Cart, money, PRICE_TIERS, priceAt } from './cart'
 import { FrogStage } from './stage'
 import { setImageSrc } from './bfile'
 import { setThumbSrc } from './thumbs'
+import { LiveFeed } from './live'
+import { partnerLink } from './featured'
+import { OPENCOOK } from './inviteCard'
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T
 
@@ -15,6 +18,7 @@ const status = $('#status')
 const title = $('#card-title')
 const meta = $('#card-meta')
 const layoutBox = $('#layout')
+const partner = $<HTMLAnchorElement>('#partner')
 const pauseBtn = $<HTMLButtonElement>('#pause')
 const addBtn = $<HTMLButtonElement>('#add')
 const prevBtn = $<HTMLButtonElement>('#prev')
@@ -31,7 +35,16 @@ const OFFLINE_CARD: CardItem = {
   traits: [{ name: 'Status', value: 'Indexer unreachable' }],
 }
 
-let feed = new CardFeed()
+// strangers see what's trading now (live.ts); a lookup swaps in the owner's cards
+let feed: { next(): Promise<CardItem>; stop?(): void } = new LiveFeed()
+const isLive = () => feed instanceof LiveFeed
+let statusPinnedUntil = 0 // a failed search's message stays up a while
+
+/** Switch what the frog flicks through; the live feed stops polling once it's left. */
+function setFeed(next: CardFeed) {
+  feed.stop?.()
+  feed = next
+}
 let owned: CardItem[] = []
 let mine = new Set<string>() // ids of the looked-up wallet's cards, including ones shown before the search finishes
 const cart = new Cart()
@@ -49,12 +62,17 @@ const withImage = async (item: CardItem) => ({ item, img: await loadImage(item.i
 async function nextCard() {
   const i = ++cursor
   let item = deck[i]
-  if (!item) {
-    item = await feed.next().catch(() => OFFLINE_CARD)
-    // a gallery pick may have taken this slot meanwhile; the stage drops this card then
-    deck[i] ??= item
+  if (item) return withImage(item)
+  let card = await feed.next().catch(() => OFFLINE_CARD)
+  let loaded = await withImage(card)
+  // a live card whose art won't load is skipped rather than shown blank (a few tries)
+  for (let tries = 0; !loaded.img && card.badge && !card.invite && tries < 3; tries++) {
+    card = await feed.next().catch(() => OFFLINE_CARD)
+    loaded = await withImage(card)
   }
-  return withImage(item)
+  // a gallery pick may have taken this slot meanwhile; the stage drops this card then
+  deck[i] ??= card
+  return loaded
 }
 
 function goTo(i: number) {
@@ -83,10 +101,36 @@ function onReveal(item: CardItem) {
   title.textContent = item.title
   const bits = [item.rarity, item.rank ? `Rank ${item.rank}` : null].filter(Boolean)
   meta.textContent = bits.join(' · ')
+  // on the landing page the line above the name says what the card is (none for filler)
+  if (isLive() && !document.body.classList.contains('searching') && Date.now() > statusPinnedUntil) setStatus(item.badge ?? ' ')
+  showPartner(item)
   showLayout(item)
   prevBtn.disabled = shown <= 0
   markGallery()
   showAdd()
+}
+
+// --- link back to where the card can be had --------------------------------------
+// Live cards link to their marketplace ("Get one on Twetch"), the visitor's own to
+// theirs ("View on"), the invite card to OpenCook. Filler cards get nothing.
+const POT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M6 10v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7M10 7.5a2 1.2 0 0 1 4 0" /></svg>'
+
+function showPartner(item: CardItem) {
+  const owned = mine.has(item.id)
+  const link = item.invite
+    ? { url: OPENCOOK, text: 'Add it on OpenCook' }
+    : item.badge || owned
+      ? partnerLink(item, owned)
+      : null
+  partner.hidden = !link
+  // no rarity or rank to show: don't leave a gap before the link
+  meta.style.display = link && !meta.textContent ? 'none' : ''
+  if (!link) return
+  partner.href = link.url
+  partner.classList.toggle('cook', !!item.invite)
+  partner.innerHTML = `${item.invite ? POT : ''}<span></span><span aria-hidden="true">↗</span>`
+  partner.querySelector('span')!.textContent = link.text
+  partner.setAttribute('aria-label', `${link.text} (opens in a new tab)`)
 }
 
 // --- Classic / Full art switch, for art close to the card's shape (fullArt.ts) ---
@@ -383,7 +427,7 @@ function makeTile(item: CardItem) {
 function pickCollection(col: string | null, start?: CardItem) {
   activeCollection = col
   const pool = col ? owned.filter((i) => groupOf(i) === col) : owned
-  feed = new CardFeed(pool)
+  setFeed(new CardFeed(pool))
   setStatus(col ? `Flicking through ${col} · ${pool.length.toLocaleString()}` : `Your ordinals · ${owned.length.toLocaleString()}`)
   applyFilter()
   present(start ?? pool[Math.floor(Math.random() * pool.length)])
@@ -551,6 +595,7 @@ function openSearch(text: string, sub = '') {
 /** A search failed: say so in the panel, opened, and offer the search box again. */
 function searchFailed(status: string, message: string) {
   setStatus(status)
+  statusPinnedUntil = Date.now() + 12_000 // long enough to read before card labels take over again
   showGridMessage(message)
   $('#sheet-lookup').hidden = false
   if (!$('#collection').classList.contains('open')) openSheet('#collection')
@@ -698,7 +743,7 @@ async function useAddress(address: string, focus?: string, known?: TwetchWallet)
         // flip through what's here already rather than wait for the whole wallet (unless one card was asked for)
         if (!sofar || focus) return
         for (const i of sofar) mine.add(i.id)
-        feed = new CardFeed(sofar)
+        setFeed(new CardFeed(sofar))
         if (!early) present(sofar[Math.floor(Math.random() * sofar.length)])
         early = true
       },
@@ -719,7 +764,7 @@ async function useAddress(address: string, focus?: string, known?: TwetchWallet)
     )
     traits.finally(() => id === lookup && background('traits', null))
     if (!found.length) {
-      if (twetch) return searchFailed('No ordinals found · showing random cards', 'No ordinals found in this wallet.')
+      if (twetch) return searchFailed('No ordinals found · showing what’s trading', 'No ordinals found in this wallet.')
       // the co-sign search is still going and may yet find some
       return showLoading('Nothing here yet · checking linked addresses…')
     }
@@ -738,7 +783,7 @@ async function useAddress(address: string, focus?: string, known?: TwetchWallet)
     } else if (early) {
       // already flipping their cards: carry on with all of them, without a jump
       activeCollection = null
-      feed = new CardFeed(found)
+      setFeed(new CardFeed(found))
       setStatus(`Your ordinals · ${found.length.toLocaleString()}`)
       applyFilter()
     } else {
@@ -749,12 +794,12 @@ async function useAddress(address: string, focus?: string, known?: TwetchWallet)
     if (id !== lookup) return
     if (e instanceof ServerError)
       searchFailed(
-        'The ordinals server didn’t answer · showing random cards',
+        'The ordinals server didn’t answer · showing what’s trading',
         'The ordinals server didn’t answer. If that’s the right address, press Show ordinals to try again.',
       )
     else
       searchFailed(
-        'Froge couldn’t read this wallet · showing random cards',
+        'Froge couldn’t read this wallet · showing what’s trading',
         'Froge tripped over something in this wallet. Press Show ordinals to try again, and if it keeps happening, tell us on OpenCook.',
       )
   }
@@ -770,7 +815,7 @@ async function addCosigned(id: number, address: string) {
       background('cosign', null)
       // still nothing after the slow search too
       if (!owned.length && gridMsg.classList.contains('loading'))
-        searchFailed('No ordinals at that address · showing random cards', 'No ordinals found at that address or any linked to it.')
+        searchFailed('No ordinals at that address · showing what’s trading', 'No ordinals found at that address or any linked to it.')
     }
   }
 }
@@ -1077,7 +1122,13 @@ function submitAddress(input: string) {
   useAddress(v)
 }
 
-const stage = new FrogStage(stageEl, { nextCard, onReveal, onHide: hideAdd })
+// tapping the invite card opens OpenCook; any other card flips to the next
+const onCardClick = (item: CardItem) => {
+  if (!item.invite) return false
+  window.open(OPENCOOK, '_blank', 'noopener')
+  return true
+}
+const stage = new FrogStage(stageEl, { nextCard, onReveal, onHide: hideAdd, onCardClick })
 new ResizeObserver(() => !addBtn.hidden && placeAdd()).observe(stageEl)
 
 const freeze = params.get('freeze')
@@ -1129,7 +1180,7 @@ function beckon() {
 
 // card faces are painted on canvas, so the font must be ready first
 await Promise.all(['500', '600', '700', '800', '900'].map((w) => document.fonts.load(`${w} 40px Outfit`))).catch(() => {})
-setStatus('Random Frog Cartel & NOOGIES')
+setStatus('Fresh cards from Twetch, 1Sat Market and Insert Arcade')
 await stage.start()
 if (import.meta.env.DEV) Object.assign(window, { froge: stage })
 document.body.classList.add('ready')

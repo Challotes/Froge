@@ -12,7 +12,14 @@ Live at [frogeproof.fun](https://www.frogeproof.fun).
   location (`<txid>_<vout>`). Twetch accounts also pull in their linked ordinals
   addresses, so the whole collection shows up in one place.
 - **The frog flips your cards.** A 3D frog (three.js) holds each ordinal as a
-  card, front and back. With no wallet entered it shows random Frog Cartel and NOOGIES cards.
+  card, front and back.
+- **A live landing page.** With no wallet entered the frog shows what's moving
+  on BSV now: four recently traded cards (Twetch market and featured 1Sat
+  collections), then one from a featured collection, over and over. New Twetch
+  mints join during a drop. Each card says what it is ("Recently traded",
+  "Featured", "Just minted") and links to where you can get one. The 6th card,
+  then every 12th, is a "Your collection here" card inviting anyone to suggest
+  a collection on OpenCook.
 - **Cards in Twetch's design.** The 63 × 88 mm layout, rarity colours, traits
   and collection backs follow Twetch's own cards. Each steelmint adds a foil
   edition badge on the front and a STEELMINT QR + FROGE mark on the back.
@@ -67,6 +74,17 @@ Why things are the way they are, so changes don't undo them by accident.
 - **Rarity words become one of six card colours.** Common, Uncommon, Rare, Epic,
   Exotic and Legendary follow Twetch; other apps' words map to the nearest
   (`RARITY_ALIAS` in `src/cardArt.ts`), and the card shows the word as minted.
+- **The landing page shows cards, not prices.** Live cards carry a label and a
+  quiet link to where they can be bought, tagged `utm_source=froge`, so the
+  marketplaces and collections we show can see the visitors we send them. No
+  sale prices or "sold" labels, so nothing on screen goes stale.
+- **Only featured collections come from the open 1Sat market.** New 1Sat mints
+  are mostly tokens, names and text, and nobody moderates them, so 1Sat cards
+  come only from the list in `src/featured.ts`. Adding a collection is one
+  entry there; anyone can suggest one, and the owner approves it.
+- **Every live source fails on its own** (`src/live.ts`): if Twetch or
+  GorillaPool stops answering, the others carry on, and random Frog Cartel and
+  NOOGIES cards fill in. Checks pause while the tab is hidden.
 
 ## Checking ordinal reading
 
@@ -80,7 +98,10 @@ with an error if it finds a reading problem.
 - [GorillaPool](https://ordinals.gorillapool.io) ordinals indexer: who owns what
 - [ORDFS](https://ordfs.network): inscription images
 - Twetch's public API (`api.twetch.com`): Twetch names, linked addresses,
-  token traits and rarity, profile pictures
+  token traits and rarity, profile pictures, market sales, collection mint
+  counts, and card images (`/v1/media`)
+- GorillaPool's 1Sat market (`/market`, `/market/sales`) for the featured
+  collections' trades and listings
 - Twetch card backs from `twetch.com`, Ordinals Wallet's media CDN for older
   Twetch profile pictures
 
@@ -108,6 +129,9 @@ Twetch.
 | `src/cardArt.ts` | Paints card fronts and backs (badge, QR, wordmark) |
 | `src/fullArt.ts` | The full-art front, and which cards get it |
 | `src/feed.ts` | Finds ordinals for a wallet; random Frog Cartel and NOOGIES cards |
+| `src/live.ts` | The landing page's live cards: recent trades, featured collections, new mints |
+| `src/featured.ts` | The featured collections and where each card links to |
+| `src/inviteCard.ts` | The "Your collection here" card |
 | `src/links.ts` | Twetch accounts and linked addresses |
 | `src/bfile.ts` | Fallback that reads B:// artwork straight from the transaction |
 | `src/cart.ts` | Cart and price ladder |

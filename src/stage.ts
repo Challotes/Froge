@@ -9,6 +9,7 @@ import * as THREE from 'three'
 import { CARD_ASPECT, CORNER, loadBack, paintBack, paintFront, type Face } from './cardArt'
 import { twetchTraits, type CardItem } from './feed'
 import { layoutOf, paintFullFront } from './fullArt'
+import { paintInviteFront } from './inviteCard'
 import { CARD_GRIP, createWarpUniforms, HandRig, Spring, warpMaterial, type HandCue, type WarpUniforms } from './hand'
 
 // --- solved camera + card pose ----------------------------------------------
@@ -210,6 +211,7 @@ type FaceTex = ReturnType<typeof faceTextures>
 
 /** The front in its layout: full art or classic (fullArt.ts decides). */
 function frontFace(item: CardItem, img: HTMLImageElement | null) {
+  if (item.invite) return paintInviteFront(item)
   return img && layoutOf(item, img).layout === 'full' ? paintFullFront(item, img) : paintFront(item, img)
 }
 
@@ -325,6 +327,8 @@ export interface StageOptions {
   onReveal?: (item: CardItem) => void
   /** called when the face starts turning away */
   onHide?: () => void
+  /** a tap on the card face; return true if handled (otherwise the next card comes) */
+  onCardClick?: (item: CardItem) => boolean
   /** supplies the next card (image already decoded, or null for a placeholder) */
   nextCard: () => Promise<{ item: CardItem; img: HTMLImageElement | null }>
 }
@@ -669,7 +673,10 @@ export class FrogStage {
     })
     this.canvas.addEventListener('click', (e) => {
       toPointer(e as PointerEvent)
-      if (this.hitCard()) this.next()
+      if (!this.hitCard()) return
+      // only a card that's face up can be acted on; mid-flip it's already the next one
+      const handled = this.phase === 'front' && this.current && this.opts.onCardClick?.(this.current)
+      if (!handled) this.next()
     })
     // phones: tilt the card with the device
     window.addEventListener('deviceorientation', (e) => {
