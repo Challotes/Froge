@@ -8,6 +8,9 @@ export type Product = {
   on?: string
   // shown on a wide tile, for an item that needs a line to explain it
   blurb?: string
+  // a mock-up of how it could look, from /public/products; shown on the tile
+  // and the cooking card in place of the pot
+  photo?: string
 }
 
 export type Category = {
@@ -67,7 +70,7 @@ export const CATEGORIES: Category[] = [
       { name: 'Lanyard' },
       { name: 'Tote bag' },
       { name: 'Backpack' },
-      { name: 'Fanny pack' },
+      { name: 'Fanny pack', photo: '/products/fanny-pack.webp' },
       { name: 'Phone case' },
       { name: 'Laptop sleeve' },
     ],

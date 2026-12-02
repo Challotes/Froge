@@ -5,7 +5,7 @@
 
 import { CATEGORIES, onWhat, type Category, type Product } from './products'
 
-export type CookCard = { what: string; title?: string; lead?: string; go?: string }
+export type CookCard = { what: string; title?: string; lead?: string; go?: string; photo?: string }
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T
 
@@ -52,13 +52,21 @@ export function initProductMenu(cook: (card: CookCard) => void) {
   })
 
   function tile(p: Product) {
-    const b = el('button', p.blurb ? 'pmenu-tile wide' : 'pmenu-tile')
+    const b = el('button', p.blurb ? 'pmenu-tile wide' : p.photo ? 'pmenu-tile photo' : 'pmenu-tile')
     b.type = 'button'
     const words = el('span', 'pmenu-tile-words')
     words.append(el('span', 'pmenu-tile-name', p.name))
     if (p.blurb) words.append(el('span', 'pmenu-tile-blurb', p.blurb))
     words.append(el('span', 'pmenu-tile-soon', 'Open for cooking'))
-    b.append(svg(POT, 'pmenu-pot'), words)
+    let pic: Element = svg(POT, 'pmenu-pot')
+    if (p.photo) {
+      const img = el('img', 'pmenu-photo') as HTMLImageElement
+      img.src = p.photo
+      img.alt = '' // the tile's name says what it is
+      img.loading = 'lazy'
+      pic = img
+    }
+    b.append(pic, words)
     b.addEventListener('click', () => {
       close(false)
       cook({
@@ -66,6 +74,7 @@ export function initProductMenu(cook: (card: CookCard) => void) {
         title: `Want your ordinal on ${onWhat(p)}?`,
         lead: 'Nobody makes these yet. How they look, who makes them and what they cost',
         go: 'Cook it ',
+        photo: p.photo,
       })
     })
     return b

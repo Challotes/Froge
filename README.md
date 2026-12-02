@@ -38,7 +38,9 @@ Live at [frogeproof.fun](https://www.frogeproof.fun).
   categories sit beside the open one's tiles; on a phone you pick a category,
   then see its tiles. Every tile is marked "Open for cooking" and opens a card
   inviting people to cook it on OpenCook; each category ends with "Cook
-  <category> on OpenCook".
+  <category> on OpenCook". A product with a mock-up photo (the fanny pack so
+  far, in `public/products/`) shows it on its tile and its card instead of the
+  pot; adding one is a `photo` on the product in `src/products.ts`.
 - **Tabs:** Steelmint · Market · Mint · Games · Music. Market, Mint, Games and
   Music aren't built; each opens the "come cook it" card.
 

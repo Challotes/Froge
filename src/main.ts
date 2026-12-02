@@ -664,8 +664,14 @@ function closeSheets(restore = true) {
 // Market, Mint, Games, Music and every Steelmint product aren't built: each
 // opens a card inviting people to cook it on OpenCook
 const cooking = $<HTMLDialogElement>('#cooking')
-function openCooking({ what, title, lead, go }: CookCard) {
+function openCooking({ what, title, lead, go, photo }: CookCard) {
   $('#cooking-what').textContent = what
+  const pic = $<HTMLImageElement>('#cooking-photo')
+  pic.hidden = !photo
+  if (photo) {
+    pic.src = photo
+    pic.alt = `A ${what.toLowerCase()} mock-up`
+  }
   $('#cooking-title').textContent = title ?? 'Come cook something new and fun'
   $('#cooking-lead').textContent = lead ?? `There’s no Froge ${what} yet. Whether there ever is, and how it works,`
   $('#cooking-go').firstChild!.textContent = go ?? (what === 'Market' ? 'Cook the Market ' : `Cook ${what} `)
