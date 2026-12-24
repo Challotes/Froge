@@ -109,6 +109,7 @@ function onReveal(item: CardItem) {
   prevBtn.disabled = shown <= 0
   markGallery()
   showAdd()
+  refreshMenuCard()
 }
 
 // --- link back to where the card can be had --------------------------------------
@@ -661,7 +662,7 @@ function closeSheets(restore = true) {
   if (restore) lastFocus?.focus()
 }
 
-// Market, Mint, Games, Music and every Steelmint product aren't built: each
+// Market, Mint, Games, Music and every Merch product aren't built: each
 // opens a card inviting people to cook it on OpenCook
 const cooking = $<HTMLDialogElement>('#cooking')
 function openCooking({ what, title, lead, go, photo }: CookCard) {
@@ -680,7 +681,7 @@ function openCooking({ what, title, lead, go, photo }: CookCard) {
 for (const tab of document.querySelectorAll<HTMLElement>('[data-cook]')) {
   tab.addEventListener('click', () => openCooking({ what: tab.dataset.cook! }))
 }
-initProductMenu(openCooking)
+const refreshMenuCard = initProductMenu(openCooking, { picture: () => stage.picture(260), hold: (on) => stage.hold(on) })
 cooking.querySelector('.cooking-x')!.addEventListener('click', () => cooking.close())
 // a tap on the dimmed page around the card closes it
 cooking.addEventListener('click', (e) => {

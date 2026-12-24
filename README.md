@@ -31,17 +31,20 @@ Live at [frogeproof.fun](https://www.frogeproof.fun).
   Classic and Full art under the card's name.
 - **Cart** with a bulk price ladder: $20 for the first card, $15 for the
   second, $10 for each card after that.
-- **Steelmint ▾: what an ordinal could be made into.** The Steelmint tab opens
+- **Merch ▾: what an ordinal could be made into.** The tab reads "Merch › Steel
+  card", naming what the frog is holding so visitors wonder what else there is.
+  The menu opens on Cards, with the very card in his hand on the Steel card tile
+  (he keeps hold of it while the menu is open), then "What else could it be?". It's
   a menu of product categories (Cards, Wear, Hats, Carry, Desk & home, Wall,
   Flair), 44 items in all, gathered from the OpenCook discussion. Cards holds
   the card materials and finishes and the NFC cash card. On a laptop the
   categories sit beside the open one's tiles; on a phone you pick a category,
-  then see its tiles. Every tile is marked "Open for cooking" and opens a card
+  then see its tiles. Every other tile is marked "Open for cooking", and every tile opens a card
   inviting people to cook it on OpenCook; each category ends with "Cook
   <category> on OpenCook". A product with a mock-up photo (the fanny pack so
   far, in `public/products/`) shows it on its tile and its card instead of the
   pot; adding one is a `photo` on the product in `src/products.ts`.
-- **Tabs:** Steelmint · Market · Mint · Games · Music. Market, Mint, Games and
+- **Tabs:** Merch · Market · Mint · Games · Music. Market, Mint, Games and
   Music aren't built; each opens the "come cook it" card.
 
 Only the current owner of an ordinal can order a steelmint of it.
@@ -51,7 +54,7 @@ Only the current owner of an ordinal can order a steelmint of it.
 The gallery, cards, cart and live landing page work today. Checkout, payments
 and the Steelmint certificate (an ordinal that proves each physical card is
 genuine) are being designed and are **not built yet**; the checkout button is a
-placeholder. Nothing in the Steelmint menu can be ordered yet: it shows what
+placeholder. Nothing in the Merch menu can be ordered yet: it shows what
 could be made, for contributors to cook.
 
 ## Run it
@@ -105,7 +108,10 @@ Why things are the way they are, so changes don't undo them by accident.
   `src/featured.ts`: drop the plural, pick "a" or "an"), so new collections
   need no list. Labels over 30 characters fall back to "Get this NFT on …" to
   fit a phone. The visitor's own cards say "View on …".
-- **Every product is open for cooking.** The Steelmint menu (`src/products.ts`)
+- **The menu is Merch; a steelmint is the steel card.** "Steelmint" didn't tell
+  anyone there were hoodies and mugs in the menu, so it stays the name of the
+  steel cards only: the tagline, card backs and cart.
+- **Every product is open for cooking.** The Merch menu (`src/products.ts`)
   lists what an ordinal could become, but none of it is made or priced, the
   steel card included, so every tile opens the OpenCook card instead of a cart.
   (Add to cart under the frog still collects steel cards of your own ordinals,
@@ -155,8 +161,8 @@ Twetch.
 | File | What it does |
 |---|---|
 | `src/main.ts` | Page wiring: search, gallery, cart drawer, the "come cook it" card |
-| `src/products.ts` | The Steelmint menu's categories and products |
-| `src/productMenu.ts` | The Steelmint ▾ menu: categories, tiles, the phone and laptop layouts |
+| `src/products.ts` | The Merch menu's categories and products |
+| `src/productMenu.ts` | The Merch ▾ menu: categories, tiles, the phone and laptop layouts |
 | `src/stage.ts` | The three.js scene: frog, card and flip animation |
 | `src/hand.ts` | Puppet-warp of the frog's hands around the card |
 | `src/cardArt.ts` | Paints card fronts and backs (badge, QR, wordmark) |

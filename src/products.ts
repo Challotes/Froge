@@ -11,10 +11,14 @@ export type Product = {
   // a mock-up of how it could look, from /public/products; shown on the tile
   // and the cooking card in place of the pot
   photo?: string
+  // what the frog is holding on the page: a big tile showing that very card
+  held?: boolean
 }
 
 export type Category = {
   name: string
+  // a few of its items, under its name in the category list
+  hint: string
   // inline stroke icon (24×24 viewBox), drawn in the category list
   icon: string
   items: Product[]
@@ -25,9 +29,15 @@ const card = (name: string, on: string): Product => ({ name, on })
 export const CATEGORIES: Category[] = [
   {
     name: 'Cards',
+    hint: 'Steel card, showing now',
     icon: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 15h6"/>',
     items: [
-      card('Steel card', 'a steel card'),
+      {
+        name: 'Steel card',
+        on: 'a steel card',
+        blurb: 'Your ordinal, steelminted in stainless steel.',
+        held: true,
+      },
       card('Cardstock', 'a cardstock card'),
       card('Silver', 'a silver card'),
       card('Gold', 'a gold card'),
@@ -45,6 +55,7 @@ export const CATEGORIES: Category[] = [
   },
   {
     name: 'Wear',
+    hint: 'Hoodies, tees, socks',
     icon: '<path d="M9 3a3 3 0 0 0 6 0l5 4-2 4-2-1v11H8V10l-2 1-2-4 5-4z"/>',
     items: [
       { name: 'T-shirt' },
@@ -59,11 +70,13 @@ export const CATEGORIES: Category[] = [
   },
   {
     name: 'Hats',
+    hint: 'Snapbacks, beanies',
     icon: '<path d="M4 15a8 8 0 0 1 16 0"/><path d="M2 15h13c2 0 5 .5 7 2"/>',
     items: [{ name: 'Dad hat' }, { name: 'Snapback' }, { name: 'Trucker hat' }, { name: 'Beanie' }, { name: 'Bucket hat' }],
   },
   {
     name: 'Carry',
+    hint: 'Bags, keyrings, cases',
     icon: '<path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
     items: [
       { name: 'Keyring' },
@@ -77,6 +90,7 @@ export const CATEGORIES: Category[] = [
   },
   {
     name: 'Desk & home',
+    hint: 'Mugs, mousepads, plushies',
     icon: '<path d="M5 8h11v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/>',
     items: [
       { name: 'Mug' },
@@ -90,11 +104,13 @@ export const CATEGORIES: Category[] = [
   },
   {
     name: 'Wall',
+    hint: 'Posters, art prints',
     icon: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 16l5-5 4 4 3-3 4 4"/>',
     items: [{ name: 'Poster' }, { name: 'Art print' }, { name: 'Wall art', on: 'wall art' }],
   },
   {
     name: 'Flair',
+    hint: 'Pins, patches, stickers',
     icon: '<circle cx="12" cy="12" r="8"/><path d="M12 8l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z"/>',
     items: [{ name: 'Enamel pin' }, { name: 'Button badge' }, { name: 'Embroidered patch' }, { name: 'Sticker' }],
   },

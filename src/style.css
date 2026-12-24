@@ -161,7 +161,7 @@ main,
   align-items: flex-start;
 }
 
-/* tagline under the logo, which is also the tabs: STEELMINT · MARKET · MINT.
+/* tagline under the logo, which is also the tabs: MERCH › STEEL CARD · MARKET · MINT.
    The text clears the swap squiggle; the taller tap area hangs below without
    making the header any taller */
 .brand-line {
@@ -291,8 +291,9 @@ main,
   min-width: 11em;
 }
 
-/* on tablets the search gets its own row under the logo instead of squeezing beside it */
-@media (max-width: 1000px) {
+/* on tablets and small laptops the search gets its own row under the logo instead of
+   squeezing in beside the tabs */
+@media (max-width: 1240px) {
   .top > .lookup {
     order: 3;
     flex-basis: 100%;
@@ -2097,9 +2098,22 @@ main {
   }
 }
 
-/* --- Steelmint ▾ (productMenu.ts): what an ordinal could be made into ----------- */
+/* --- Merch ▾ (productMenu.ts): what an ordinal could be made into ----------- */
 
-/* the chevron on the Steelmint tab, in place of the amber pot the others carry */
+/* what the frog is holding, named on the Merch tab */
+.brand-line .now-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+}
+
+.brand-line .now-on i {
+  font-style: normal;
+  color: var(--pink);
+}
+
+/* the chevron on the Merch tab, in place of the amber pot the others carry */
 .brand-line .chev {
   width: 11px;
   height: 11px;
@@ -2115,7 +2129,7 @@ main {
 
 /* phones: five tabs don't fit beside the cart, so they get their own row under
    the logo and the cart stays up beside it */
-@media (max-width: 600px) {
+@media (max-width: 680px) {
   .brand-col {
     display: contents;
   }
@@ -2127,6 +2141,24 @@ main {
     order: 2;
     flex-basis: 100%;
     margin: -4px 0 -6px;
+  }
+}
+
+/* nor does "Steel card" fit in that row, so it hangs under Merch */
+@media (max-width: 540px) {
+  .brand-line {
+    margin-bottom: 16px;
+  }
+  .brand-line .now-on {
+    position: absolute;
+    left: 0;
+    top: 26px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+  .brand-line .now-on i {
+    display: none;
   }
 }
 
@@ -2168,7 +2200,7 @@ main {
 
 .pmenu[open] {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
+  grid-template-columns: 262px minmax(0, 1fr);
   animation: cooking-in 0.18s ease-out;
 }
 
@@ -2203,7 +2235,7 @@ main {
   gap: 12px;
   width: 100%;
   min-height: 44px;
-  padding: 10px 12px;
+  padding: 7px 12px;
   border: 0;
   border-radius: 12px;
   background: none;
@@ -2224,14 +2256,18 @@ main {
   font-weight: 700;
 }
 
-.pmenu-cat-name {
+.pmenu-cat-words {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.pmenu-cat-count {
+.pmenu-cat-hint {
   font-size: 12px;
-  font-weight: 600;
-  color: #8f86ad;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #a197c0;
 }
 
 .pmenu-icon,
@@ -2349,6 +2385,59 @@ main {
 .pmenu-tile.wide .pmenu-pot {
   width: 30px;
   height: 30px;
+}
+
+/* the card in the frog's hand: solid cyan, set apart from the amber ideas */
+.pmenu-tile.held {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 18px;
+  border: 2px solid var(--cyan);
+  background: linear-gradient(100deg, rgba(255, 63, 216, 0.16), rgba(56, 232, 255, 0.12));
+}
+
+.pmenu-tile.held .pmenu-tile-words {
+  gap: 6px;
+}
+
+.pmenu-tile.held .pmenu-tile-name {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* holds the picture's place while the first card is still loading */
+.pmenu-card {
+  flex: none;
+  width: 104px;
+  aspect-ratio: 63 / 88;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 22px rgba(190, 90, 255, 0.45);
+}
+
+.pmenu-card canvas {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+}
+
+.pmenu-tile-held {
+  align-self: flex-start;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--cyan);
+  color: #06222a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pmenu-else {
+  grid-column: 1 / -1;
+  margin: 6px 0 -2px;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .pmenu-pot {

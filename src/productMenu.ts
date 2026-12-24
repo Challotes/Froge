@@ -1,5 +1,5 @@
-// Steelmint ▾: the categories of things an ordinal could be made into
-// (products.ts). On a laptop the categories sit beside the open one's tiles;
+// Merch › Steel card ▾: the categories of things an ordinal could be made into
+// (products.ts). The tab names what the frog is holding, and the menu opens on it. On a laptop the categories sit beside the open one's tiles;
 // on a phone you pick a category, then see its tiles with a way back.
 // Every tile opens the "come cook it" card, since none of it is made yet.
 
@@ -31,8 +31,16 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: s
 // the phone layout drills in; the laptop one shows both panes at once
 const twoPanes = matchMedia('(min-width: 761px)')
 
-export function initProductMenu(cook: (card: CookCard) => void) {
-  const tab = $<HTMLButtonElement>('#steelmint')
+type Hand = {
+  /** a small picture of the card the frog is holding, once there is one */
+  picture: () => HTMLCanvasElement | null
+  /** keep that card in his hand while the menu says he's holding it */
+  hold: (on: boolean) => void
+}
+
+/** Returns a function to call when the frog's card changes, to keep its picture right. */
+export function initProductMenu(cook: (card: CookCard) => void, hand: Hand) {
+  const tab = $<HTMLButtonElement>('#merch')
   const menu = $<HTMLDialogElement>('#pmenu')
   const cats = $('#pmenu-cats')
   const grid = $('#pmenu-grid')
@@ -41,7 +49,9 @@ export function initProductMenu(cook: (card: CookCard) => void) {
   const catButtons = CATEGORIES.map((c) => {
     const b = el('button', 'pmenu-cat')
     b.type = 'button'
-    b.append(svg(c.icon, 'pmenu-icon'), el('span', 'pmenu-cat-name', c.name), el('span', 'pmenu-cat-count', `${c.items.length} cooking`), svg(CHEVRON, 'pmenu-chev'))
+    const words = el('span', 'pmenu-cat-words')
+    words.append(el('span', 'pmenu-cat-name', c.name), el('span', 'pmenu-cat-hint', c.hint))
+    b.append(svg(c.icon, 'pmenu-icon'), words, svg(CHEVRON, 'pmenu-chev'))
     b.addEventListener('click', () => {
       show(c)
       menu.classList.add('drill')
@@ -52,14 +62,17 @@ export function initProductMenu(cook: (card: CookCard) => void) {
   })
 
   function tile(p: Product) {
-    const b = el('button', p.blurb ? 'pmenu-tile wide' : p.photo ? 'pmenu-tile photo' : 'pmenu-tile')
+    const b = el('button', p.held ? 'pmenu-tile held' : p.blurb ? 'pmenu-tile wide' : p.photo ? 'pmenu-tile photo' : 'pmenu-tile')
     b.type = 'button'
     const words = el('span', 'pmenu-tile-words')
     words.append(el('span', 'pmenu-tile-name', p.name))
     if (p.blurb) words.append(el('span', 'pmenu-tile-blurb', p.blurb))
-    words.append(el('span', 'pmenu-tile-soon', 'Open for cooking'))
+    words.append(p.held ? el('span', 'pmenu-tile-held', 'Froge is holding this one') : el('span', 'pmenu-tile-soon', 'Open for cooking'))
     let pic: Element = svg(POT, 'pmenu-pot')
-    if (p.photo) {
+    if (p.held) {
+      pic = el('span', 'pmenu-card')
+      pic.append(hand.picture() ?? '')
+    } else if (p.photo) {
       const img = el('img', 'pmenu-photo') as HTMLImageElement
       img.src = p.photo
       img.alt = '' // the tile's name says what it is
@@ -88,15 +101,18 @@ export function initProductMenu(cook: (card: CookCard) => void) {
       else catButtons[i].removeAttribute('aria-pressed')
     })
     $('#pmenu-title').textContent = c.name
-    $('#pmenu-count').textContent = `${c.items.length} open for cooking`
+    const held = c.items.filter((p) => p.held)
+    const rest = c.items.filter((p) => !p.held)
+    $('#pmenu-count').textContent = `${rest.length}${held.length ? ' more' : ''} open for cooking`
     $('#pmenu-cook').firstChild!.textContent = `Cook ${c.name} on OpenCook `
-    grid.replaceChildren(...c.items.map(tile))
+    grid.replaceChildren(...held.map(tile), ...(held.length ? [el('h3', 'pmenu-else', 'What else could it be?')] : []), ...rest.map(tile))
   }
 
-  // hang the menu just under the tabs, inside the window
+  // hang the menu just under the tabs, inside the window (on a phone "Steel card"
+  // hangs below its tab)
   function place() {
     const r = tab.getBoundingClientRect()
-    const top = Math.round(r.bottom + 10)
+    const top = Math.round(Math.max(r.bottom, $('#merch-now').getBoundingClientRect().bottom) + 10)
     menu.style.top = `${top}px`
     const left = twoPanes.matches ? Math.max(12, Math.round(r.left - 10)) : 12
     menu.style.left = `${left}px`
@@ -110,11 +126,15 @@ export function initProductMenu(cook: (card: CookCard) => void) {
     if (restore) tab.focus()
   }
 
-  menu.addEventListener('close', () => tab.setAttribute('aria-expanded', 'false'))
+  menu.addEventListener('close', () => {
+    tab.setAttribute('aria-expanded', 'false')
+    hand.hold(false)
+  })
 
   tab.addEventListener('click', () => {
     if (menu.open) return close()
     menu.classList.remove('drill')
+    hand.hold(true)
     show(open)
     place()
     menu.showModal()
@@ -144,4 +164,8 @@ export function initProductMenu(cook: (card: CookCard) => void) {
     const f = document.activeElement as HTMLElement | null
     if (!f || !menu.contains(f) || f.offsetParent === null) catButtons[CATEGORIES.indexOf(open)].focus()
   })
+
+  return () => {
+    if (menu.open) grid.querySelector('.pmenu-card')?.replaceChildren(hand.picture() ?? '')
+  }
 }

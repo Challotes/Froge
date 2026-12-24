@@ -39,10 +39,10 @@
         <span class="brand-tag" aria-hidden="true"><span class="brand-proof">Proof</span><span class="brand-fun">.fun</span></span>
         <span class="alpha" aria-hidden="true" title="Froge is still being built: checkout isn’t open yet">Alpha</span>
       </div>
-      <!-- the tagline doubles as the tabs. Steelmint drops down to what an ordinal
-           could be made into; the rest aren't built and open the "come cook it" card -->
+      <!-- the tagline doubles as the tabs. Merch names what the frog is holding (a
+           steel card) and drops down to what else an ordinal could be made into; the rest aren't built and open the "come cook it" card -->
       <nav class="brand-line" aria-label="Froge sections">
-        <button type="button" id="steelmint" class="tab on" aria-current="page" aria-haspopup="dialog" aria-expanded="false" aria-controls="pmenu">Steelmint<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button><span class="sep" aria-hidden="true">·</span>
+        <button type="button" id="merch" class="tab on" aria-current="page" aria-haspopup="dialog" aria-expanded="false" aria-controls="pmenu">Merch <span id="merch-now" class="now-on"><i aria-hidden="true">›</i>Steel card<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></span></button><span class="sep" aria-hidden="true">·</span>
         <button type="button" class="tab" data-cook="Market" aria-haspopup="dialog">Market<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M6 10v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7M10 7.5a2 1.2 0 0 1 4 0" /></svg></button><span class="sep" aria-hidden="true">·</span>
         <button type="button" class="tab" data-cook="Mint" aria-haspopup="dialog">Mint<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M6 10v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7M10 7.5a2 1.2 0 0 1 4 0" /></svg></button><span class="sep" aria-hidden="true">·</span>
         <button type="button" class="tab" data-cook="Games" aria-haspopup="dialog">Games<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M6 10v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7M10 7.5a2 1.2 0 0 1 4 0" /></svg></button><span class="sep" aria-hidden="true">·</span>
@@ -165,8 +165,8 @@
       <p class="cooking-sign"><span class="ocw"><span>Open</span>Cook</span><small>no boomers</small></p>
     </dialog>
 
-    <!-- Steelmint ▾ (productMenu.ts): categories, then each one's tiles, all open for cooking -->
-    <dialog id="pmenu" class="pmenu" aria-label="Steelmint: what your ordinal could be made into">
+    <!-- Merch ▾ (productMenu.ts): categories, then each one's tiles, all open for cooking -->
+    <dialog id="pmenu" class="pmenu" aria-label="Merch: what your ordinal could be made into">
       <div class="pmenu-cats">
         <p class="pmenu-lead">Put your ordinal on…</p>
         <div id="pmenu-cats" class="pmenu-catlist"></div>

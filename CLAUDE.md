@@ -21,7 +21,7 @@ the way they are) and the table of files.
   cards and stops its polling (`setFeed` in `src/main.ts`).
 - `src/stage.ts` is the three.js scene: it takes painted faces as textures and
   never needs to know about Bitcoin.
-- `src/products.ts` is the Steelmint menu's data (categories and products,
+- `src/products.ts` is the Merch menu's data (categories and products,
   all open for cooking); `src/productMenu.ts` draws the menu and opens the
   "come cook it" card through `openCooking` in `src/main.ts`.
 - `src/main.ts` wires the page: search, gallery, cart, the HUD under the card,
@@ -48,5 +48,5 @@ the way they are) and the table of files.
   when the owner asks.
 - Checkout, payments and certificates are being designed, not built. Don't
   build them until the owner says so.
-- Everything in the Steelmint menu is "open for cooking". Don't make any of
+- Everything in the Merch menu is "open for cooking". Don't make any of
   it orderable, or add prices, until the owner says so.

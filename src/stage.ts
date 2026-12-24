@@ -549,6 +549,20 @@ export class FrogStage {
     return this.current ? (artOf.get(this.current) ?? null) : null
   }
 
+  /** A small flat picture of the showing card's front, for the Merch menu. */
+  picture(width: number) {
+    if (!this.current) return null
+    const { art, foil } = frontFace(this.current, this.currentArt)
+    const c = document.createElement('canvas')
+    c.width = width
+    c.height = Math.round((width * art.height) / art.width)
+    const ctx = c.getContext('2d')!
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(art, 0, 0, c.width, c.height)
+    art.width = art.height = foil.width = foil.height = 1 // hand the big ones' memory back
+    return c
+  }
+
   /** Repaint the showing card's front, after its layout was switched. */
   redrawFront() {
     if (!this.current) return
